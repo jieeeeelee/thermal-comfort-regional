@@ -3,7 +3,7 @@
 > 專題：**冷氣該開幾度，全世界都一樣嗎？——同樣的室溫，不同地區的人覺得熱的機率差多少？**
 >
 > 本文說明目前程式實際使用的方法與得到的結果（2026-12-08 執行）。
-> 研究動機見 [README](../README.md#為什麼要問這個問題)，各分組方案的完整結果見 [reports/README.md](../reports/README.md)，文獻見 [literature_review.md](literature_review.md)。
+> 研究動機見 [README](../README.md#1-研究動機與問題)，各分組方案的完整結果見 [reports/README.md](../reports/README.md)，文獻見 [literature_review.md](literature_review.md)。
 > 數字以 `reports/tables/` 的 CSV 為準；重跑後若有變動，請一併更新本文。
 
 ---
@@ -257,7 +257,7 @@ T_n,i = T_i − TSV_i / G
 - 清理由 `data/00_clean.ipynb` 完成，核對原始檔的 SHA-256，輸出 `data/processed/rq_analysis.csv`。
 - `notebooks/01`–`04`、`06`、`07` 讀取該檔，寫入 `reports/tables/` 與 `reports/figures/`。
 - `05` 只讀結果表與圖，產生 Word 報告，不重算推論結果。
-- 隨機種子固定為 20261203，套件版本鎖定在 `uv.lock`。執行順序見 [reports/README.md](../reports/README.md#如何重跑與產生-word-報告)。
+- 隨機種子固定為 20261203，套件版本鎖定在 `uv.lock`。執行順序見 [reports/README.md](../reports/README.md#6-如何重跑與產生-word-報告)。
 
 ---
 
