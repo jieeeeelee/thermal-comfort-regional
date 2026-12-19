@@ -6,12 +6,32 @@
 
 | 資料 | 用途與回查方式 |
 |---|---|
-| [rq_analysis.csv](processed/rq_analysis.csv) | ASHRAE 分區樣本 41,966 筆，依 record_id 回查量測、building_id 回查建築。 |
-| [geography.csv](geography.csv) 與 [geography_buildings.csv](geography_buildings.csv) | 先依 country、city 連結；原研究可定位者再依 building_id 補登。city 保留原地名，verified_city 為補查地名。 |
-| [terrain_exclusions.csv](processed/terrain_exclusions.csv) | 清理時保存有效量測中仍無地形者；本版查核後為 0 筆。 |
+| [rq_analysis.csv](processed/rq_analysis.csv) | 正式分析的唯一輸入：ASHRAE 105,417 筆、802 棟建築、70 個研究、27 國。由 [00_clean.ipynb](00_clean.ipynb) 產生，依 record_id 回查量測、building_id 回查建築。 |
+| [geography.csv](geography.csv) 與 [geography_buildings.csv](geography_buildings.csv) | 先依 country、city 連結；原研究可定位者再依 building_id 補登（4,801 筆）。city 保留原地名，verified_city 為補查地名。 |
+| [koppen_lookup.csv](koppen_lookup.csv) | ASHRAE 氣候標籤對照 Köppen 主類（A 熱帶、B 乾燥、C 溫帶、D 冷溫帶），供方案 C 使用；標籤與位置不符者以城市覆寫。 |
+| [terrain_exclusions.csv](processed/terrain_exclusions.csv) | 無法判定地形的 20,019 筆（英國 Midland 19,895、美國 Texas 84、馬來西亞 40）。**只在方案 B 排除**，仍保留在 rq_analysis.csv。 |
 | [china_profile.csv](processed/china_profile.csv) | [中國資料 notebook](01_china_profile.ipynb) 由原始 Class I–III 產製，按來源、Class 與溫度區間保留分子與分母。 |
 
-以下保留原始資料及早期洲別探索檔案的說明。
+### rq_analysis.csv 欄位
+
+| 欄位 | 意義 |
+|---|---|
+| record_id、building_id | 量測與建築的原始識別碼 |
+| study | 研究單位（推論的重抽單位）：publication，缺值時用 contributor |
+| country、city、verified_city、location_basis | 原始地名、補查地名，以及定位依據（building review／city lookup） |
+| year、latitude | 調查年份；緯度（缺值時用城市對照表） |
+| latitude_band、terrain、region | 緯度帶、地形，以及兩者合併的方案 B 組別；無法判定地形時 terrain 與 region 為空 |
+| continent | ASHRAE 原始洲別（方案 A） |
+| climate、koppen_main | ASHRAE 氣候標籤與對照後的 Köppen 主類（方案 C） |
+| season、cooling、building_type | 熱季／冷季／過渡季（Hot、Cold、Transition）；AC／MM／NV；建築用途 |
+| top、top_source | 室內操作溫度（°C）與來源：original 41,966、ta_tr_mean 28,836、globe 2,058、air 32,557 筆 |
+| tsv | 熱感受投票，−3～+3，保留非整數 |
+| thermal_preference、thermal_acceptability | 熱偏好（約 81% 有值）、可接受度（約 61%） |
+| t_mot_isd | 室外滑動平均溫度（約 59% 有值），只用於相關分析 |
+
+RQ3、RQ4 需要 season、cooling、building_type 齊全，使用 103,807 筆。
+
+以下說明原始資料，以及探索階段產生的檔案。
 
 ## 原始資料 `raw/`
 
@@ -20,8 +40,9 @@
 | 資料夾／檔案 | 資料集 | 在本專題的角色 | 來源 | 下載日 |
 |---|---|---|---|---|
 | raw/ashrae/ | ASHRAE Global Thermal Comfort Database II v2.1.0（measurements + metadata） | **主資料**：各地區熱感受比較 | github.com/CenterForTheBuiltEnvironment/ashrae-db-II | 2026-12-03 |
-| raw/chinese/ | Chinese Thermal Comfort Dataset，Class I/II/III + 主觀問卷 | **對照**：用同一套方法分析中國，看是否和 ASHRAE 亞洲一致 | doi.org/10.17605/OSF.IO/D465N | 2026-12-03 |
-| raw/scales/ | The Scales Project 最終資料集 + codebook | **第三方驗證**（25 國、有室溫的 5,003 筆）與**量表語意**（各語言對「slightly warm」的理解） | doi.org/10.17605/OSF.IO/9P2GQ | 2026-12-03 |
+| raw/chinese/ | Chinese Thermal Comfort Dataset，Class I/II/III + 主觀問卷 | **對照**：比較同溫區間的偏暖比例（用同一套方法重跑尚未實作） | doi.org/10.17605/OSF.IO/D465N | 2026-12-03 |
+| raw/scales/ | The Scales Project 最終資料集 + codebook | **第三方驗證**（25 國、有室溫的 5,003 筆）與**量表語意**（各語言對「slightly warm」的理解）；目前只在探索階段使用 | doi.org/10.17605/OSF.IO/9P2GQ | 2026-12-03 |
+| raw/geography/ | 地形圖層的查詢結果、補查座標（`supplement_city_locations.json`：Bangalore、Kota Kinabalu、Kinarut、Gabès）與原研究的定位紀錄 | 編定方案 B 的地形 | Esri Named Landforms of the World v2、GeoNames；由 `scripts/download_geography.py` 查詢 | 2026-12-07、2026-12-08（依 commit 日期） |
 | raw/iea/iea_ac_share_by_country_2018.csv | IEA 圖表：2018 年 10 國家戶冷氣普及率（%） | 背景：只在報告的討論段落引用，不進入統計模型 | iea.org/data-and-statistics/charts/percentage-of-households-equiped-with-ac-in-selected-countries-2018 | 2026-12-03（手動） |
 | raw/iea/iea_ac_by_income_quintile.csv | IEA 圖表：三區域依所得五分位的冷氣普及率（%），原始研究為 Falchetta et al. (2024) *Nat Commun*, doi.org/10.1038/s41467-024-52028-8 | 背景（同上） | iea.org/data-and-statistics/charts/estimated-air-conditioner-penetration-by-income-quintile-in-europe-central-asia-east-asia-and-pacific-and-sub-saharan-africa | 2026-12-03（手動） |
 | raw/iea/iea_appliances_db_full_2026-12-03.csv | IEA Household Appliances Database 全資料（.Stat Data Explorer 下載；120 國、9 種家電、2000–2024，11,759 筆）。冷氣：普及率（%）56 國、存量（百萬台）14 國 | 背景（同上） | iea.org/data-and-statistics/data-product/household-appliances-database | 2026-12-03（手動） |
@@ -31,7 +52,9 @@
 
 ## 處理後資料 `processed/`
 
-**由腳本產生，請勿手動修改。** 改了腳本就重跑，並把產出一起 commit。
+**由程式產生，請勿手動修改。** 改了程式就重跑，並把產出一起 commit。
+
+正式分析用的三個檔案見上方[資料入口](#本次-rq1rq4-資料入口)。下表是探索階段的檔案，正式分析不讀取：
 
 | 檔案 | 產生方式 | 內容 |
 |---|---|---|
@@ -47,8 +70,8 @@
 | source | ASHRAE／Chinese／Scales | |
 | region | asia／europe／americas／oceania／africa／china | ASHRAE 用資料庫的 `region`（夏威夷標為 oceania）；Scales 依國家對應；中國另列 china |
 | country | 國家 | |
-| cluster | 建築層級（敏感度分析的重抽單位） | ASHRAE：`A`＋building_id；Chinese：`C`＋擬建築編號；Scales：`S`＋調查場次 SurvID |
-| study | 研究層級（**主分析的重抽單位**，依地區分層） | ASHRAE：publication，缺值時用 contributor（31 個）；Chinese：contributor（7 個）；Scales：城市（38 個） |
+| cluster | 建築層級（探索階段敏感度分析的重抽單位） | ASHRAE：`A`＋building_id；Chinese：`C`＋擬建築編號；Scales：`S`＋調查場次 SurvID |
+| study | 研究層級（**主要的重抽單位**，依地區分層） | ASHRAE：publication，缺值時用 contributor（31 個）；Chinese：contributor（7 個）；Scales：城市（38 個） |
 | year | 調查年份 | |
 | season3 | hot／cold／transition | 各資料庫的季節統一成三類；Scales 熱帶地區的 wet、dry、monsoon 歸 transition |
 | cooling | AC／MM／NV；Chinese 另有 Heated；Scales 另有 Heated、MV | MV 為機械通風；Chinese 的對應表在 `02_regional_eda.py` 的 `CN_COOLING`，無法判斷冷暖者為缺值 |
@@ -65,7 +88,9 @@
 **ASHRAE**
 - measurements 的 `building_id` 要對到 metadata，合併時用 `validate="many_to_one"`。
 - 國家名稱為小寫（`china`、`usa`）。
-- 操作溫度 `top` 缺值多，是分析樣本從 10 萬筆降到 4 萬筆的主因。
+- 原始操作溫度 `top` 只有約四成有值。正式分析依序以 (ta + tr)/2、黑球溫度、空氣溫度補齊，所以保留 105,417 筆；探索階段只取原始 `top`，所以只有 41,846 筆。
+- `climate` 標籤含不換行空白，比對前要先換成一般空白。
+- 中國樣本與 Chinese dataset 部分重疊，不可直接合併兩庫。
 
 **Chinese**
 - CSV 第 1 列是分組標題，欄名在第 2 列（`header=1`）。
@@ -81,7 +106,7 @@
 - 量表語意題：`Q1NeutralUnadj`、`Q1SlWarmUnadj`、`Q1WarmUnadj` 等是受訪者把字詞放在 0–100 連續尺上的位置；語言版本在 `SurvLng`。
 
 **兩庫共通**
-- TSV 都有少量非整數值（ASHRAE 全資料 6.6%、分析樣本 11.7%；Chinese 10.5%）。「偏暖」定義為 TSV ≥ +1，非整數直接比較。
+- TSV 都有少量非整數值（ASHRAE 正式樣本 6.6%、探索樣本 11.7%；Chinese 10.5%）。「偏暖」定義為 TSV ≥ +1，非整數直接比較。
 
 **IEA**
 - 兩個圖表 CSV 前 3 列是來源與授權說明，資料從第 4 列開始。

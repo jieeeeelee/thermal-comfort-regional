@@ -1,7 +1,7 @@
 
 # 資料盤點報告（自動產生）
 
-產生腳本：`scripts/01_data_inventory.py`。本報告只描述資料；篩選與清理規則見 `docs/methodology.md`。
+產生腳本：`scripts/01_data_inventory.py`。本報告只描述資料，第 6 節的可行性依探索階段的樣本計算；正式分析的篩選與清理見 `data/00_clean.ipynb`。
 
 ## 1. 總覽
 
@@ -277,7 +277,7 @@ ASHRAE 中國樣本 n = 6243，文獻 9 篇。
 | nanyang  |   2006 |        175 |         251 |
 | yueyang  |   2007 |        118 |         118 |
 
-**決定**：ASHRAE 的中國樣本全部排除，中國資料只用 Chinese dataset（見 README「前處理決定」）。
+**決定**：探索階段排除 ASHRAE 的全部中國樣本。正式分析保留這些樣本，但兩庫不合併，與 Chinese dataset 對照時才排除（見 README「前處理決定」）。
 
 ## 6. 研究設計可行性：群聚單位（建築）數量
 
