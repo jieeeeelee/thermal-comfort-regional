@@ -286,7 +286,7 @@ def section_overlap(a, c):
     ac_cy = ac.assign(city=ac["city"].str.lower()).groupby(["city", "year"]).size().rename("ASHRAE_n")
     cv_cy = cv.assign(city=cv["city_short"].str.lower()).groupby(["city", "year"]).size().rename("Chinese_n")
     tbl(pd.concat([ac_cy, cv_cy], axis=1, join="inner").reset_index(), index=False)
-    p("**決定**：ASHRAE 的中國樣本全部排除，中國資料只用 Chinese dataset（見 README「前處理決定」）。")
+    p("**決定**：探索階段排除 ASHRAE 的全部中國樣本。正式分析保留這些樣本，但兩庫不合併，與 Chinese dataset 對照時才排除（見 README「前處理決定」）。")
 
 
 def section_feasibility(a, c):
@@ -359,7 +359,7 @@ def main():
     a, c, s, iea = load_ashrae(), load_chinese(), load_scales(), load_iea()
 
     h("資料盤點報告（自動產生）", 1)
-    p("產生腳本：`scripts/01_data_inventory.py`。本報告只描述資料；篩選與清理規則見 `docs/methodology.md`。")
+    p("產生腳本：`scripts/01_data_inventory.py`。本報告只描述資料，第 6 節的可行性依探索階段的樣本計算；正式分析的篩選與清理見 `data/00_clean.ipynb`。")
     section_overview(a, c, s)
     section_ashrae(a)
     section_chinese(c)

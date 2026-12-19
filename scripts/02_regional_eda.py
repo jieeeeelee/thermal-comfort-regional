@@ -8,7 +8,7 @@
                                  三套資料統一欄位後的分析檔
 
 這支是「探索」：結果用來決定正式分析要聚焦哪些因子，不是最終推論。
-正式推論（預先寫好的檢定、B=2000 bootstrap、Holm 校正）由之後的正式分析腳本（README「專案結構」的 10_ 之後）負責。
+正式推論（B=2000 bootstrap、Holm 校正、門檻判讀）由 notebooks/01–04、06、07 負責，結果見 reports/README.md。
 """
 import argparse
 import sys
@@ -171,7 +171,7 @@ def data_overview(a, c, s):
     tbl(pd.crosstab(a.region, (a.year // 10 * 10).astype(int).astype(str) + "s", margins=True),
         floatfmt=".0f")
     p("> 注意：大洋洲包含夏威夷檀香山（RP-884，美國籍）3,544 筆；地理上屬大洋洲，"
-      "正式分析會做「移到美洲」的敏感度分析。")
+      "「移到美洲」的敏感度分析尚未實作。")
 
 
 def distributions(d):
@@ -527,7 +527,7 @@ def main():
 
     p("# 探索性分析：相近室溫下，不同地區的熱感受")
     p(f"\n由 `scripts/02_regional_eda.py` 產生（seed = {SEED}，bootstrap B = {args.B}）。"
-      "本報告是**探索**：用來決定正式分析的焦點，p 值僅供描述。")
+      "本報告是**探索**：用來決定正式分析的焦點，p 值僅供描述。樣本與設定屬探索階段；正式結果見 `reports/README.md`。")
     data_overview(a, c, s)
     ad = distributions(a)
     m = regression_block(ad, args.B, rng)
