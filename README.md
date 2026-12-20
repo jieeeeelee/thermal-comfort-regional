@@ -152,7 +152,7 @@ flowchart LR
 
 ### 3.4 哪些因子放進模型
 
-主角是地區，比較基準是室溫。季節、建築用途與空調模式會同時影響「樣本屬於哪一組」和「感受」，所以要控制。衣著是人適應溫度的方式，控制它會把要比較的差異扣掉，所以不放。濕度、風速與代謝率缺值多，開電扇也是覺得熱之後的行為，因此列為限制。
+主角是地區，比較基準是室溫。季節、建築用途與空調模式會同時影響「樣本屬於哪一組」和「感受」，所以要控制。衣著是人適應溫度的方式，控制它會把要比較的差異扣掉，所以不放。開電扇也是覺得熱之後的行為；濕度、風速與代謝率又各缺 4% 至 12%，四項（含衣著）都要齊全會少掉約兩成紀錄、21 篇研究，所以主分析都不放，另做[補充試算](#補充試算加入衣著風速濕度與代謝率)確認結論不受影響。
 
 ## 4. 結果與解讀
 
@@ -350,7 +350,7 @@ flowchart LR
 
 ### 4.6 穩健性
 
-**小結**：換模型、換溫度來源或拿掉任何一篇研究，主結果都成立。但把題目改成「想更涼」，差距就無法確認，這點在 4.7 節接著討論。
+**小結**：換模型、換溫度來源、拿掉任何一篇研究，或再控制衣著、風速、濕度與代謝率，主結果都成立。但把題目改成「想更涼」，差距就無法確認，這點在 4.7 節接著討論。
 
 #### 圖 18　換模型、換樣本：熱帶 − 溫帶
 
@@ -378,6 +378,14 @@ flowchart LR
 - **統計方法**：與圖 11 的全部建築相同，每次只換一項：樣本（原始操作溫度、有填溫度偏好者），或結果變數（評分 ≥ +2、想更涼）。95% CI 用以研究為單位、依組分層的群聚 Bootstrap（重抽 2,000 次）。
 - **結果解讀**：**換樣本方向不變，換題目差距就縮小。** 只用原始操作溫度時，研究從 66 篇減到 31 篇，方向都相同但區間變寬。門檻改為 ≥ +2 後，沒有一個比較整段超過 5 個百分點。改問「想更涼」後，主分析中超過門檻的 6 個比較，CI 全部包含 0；唯一不含 0 的是大洋洲 − 亞洲（+10.3 [+0.6, +18.8]），但 Holm 校正後 p = 0.12。用同一批有填偏好的人改回「偏暖」，這 6 個比較又都超過門檻，**所以差別主要來自題目，不是樣本**。
 - **來源**：[`06`](notebooks/06_robustness.ipynb) 第 6.1 節 → `sens_outcomes.csv`；原始圖：[A](reports/figures/continent/06_sensitivity_outcomes.png) [B](reports/figures/latitude_terrain/06_sensitivity_outcomes.png) [B′](reports/figures/latitude/06_sensitivity_outcomes.png) [C](reports/figures/climate/06_sensitivity_outcomes.png)
+
+#### 補充試算：加入衣著、風速、濕度與代謝率
+
+- **分析的問題**：熱帶組較少回答偏暖，會不會只是因為穿得較少、風較大，或其他沒放進模型的條件？
+- **統計方法**：與圖 12 相同的 Logistic Regression 與模型標準化，多放衣著量、風速、相對濕度、代謝率四個連續變數。四個變數都有紀錄的是 82,223 筆（45 篇研究），所以先用同一批樣本算「不加」的結果，再和「加入」比較。95% CI 用以研究為單位、依組分層的群聚 Bootstrap（重抽 2,000 次）。
+- **結果解讀**：**差距縮小一些，但還在。** 熱帶 − 溫帶從 −16.9 [−26.8, −7.6] 變為 −14.5 [−23.6, −6.7]，仍整段超過門檻。四種方案中，加入前後的點估計最多相差 4.1 個百分點，可報 CI 的 9 個比較判讀都沒有改變。在 26 °C 附近，兩組的衣著量（中位數：熱帶 0.62、溫帶 0.57 clo）與風速（0.11、0.10 m/s）很接近，熱帶的濕度反而較高（58% 對 46%），所以熱帶較少說偏暖，不像是穿得少或風大造成的。熱帶與溫帶在山地、平原的比較變得無法判斷，但不加變數時就已經如此，原因是樣本減少。各方案的數字見 [reports/README.md](reports/README.md#補充試算加入衣著風速濕度與代謝率)。
+- **限制**：這是看過主要結果後才補做的試算，不取代主分析。衣著與風速是人覺得熱之後也會改變的條件，控制它們會扣掉一部分原本要比較的差異。
+- **來源**：[`05_covariate_check.py`](scripts/05_covariate_check.py) → [`covariate_check.csv`](reports/tables/common/covariate_check.csv)、[`covariate_summary.csv`](reports/tables/common/covariate_summary.csv)
 
 ### 4.7 覺得偏暖，等於想降溫嗎？
 
@@ -446,7 +454,7 @@ flowchart LR
 
 - **長期適應**：習慣較熱環境的人，對同樣溫度的評分較低。舒適溫度隨緯度與室外溫度變化（圖 8）和這個說法相符，但其中一部分來自計算方式。
 - **量表用字**：各語言的「稍暖」意思不完全相同（圖 25）。換成「想更涼」後差距縮小（圖 20、21），也和這個解釋相容。
-- **沒有量到的條件**：濕度、風速與衣著沒有放進模型，而且地區和研究團隊、年代高度重疊。
+- **沒有納入的條件**：再控制衣著、風速、濕度與代謝率後，差距仍有 14.5 個百分點（[補充試算](#補充試算加入衣著風速濕度與代謝率)），所以這四項頂多解釋一小部分。但地區和研究團隊、年代高度重疊，其他沒有紀錄的條件仍可能有影響。
 
 ### 5.3 意義與建議
 
@@ -460,7 +468,7 @@ flowchart LR
 - 地區和研究者、國家、年代高度重疊，控制變數只能處理「有量到的」差異。例如非洲只有突尼西亞 1 篇研究。
 - 研究數才是推論的瓶頸：105,417 筆來自 70 個研究，最大的一篇占 18%。分空調模式後，部分組別少於 4 篇，只報點估計。
 - 操作溫度約六成由同義欄位補齊，其中 32,557 筆只有空氣溫度，沒有包含輻射的影響。
-- TSV ≥ +1 在 ASHRAE 55 中仍屬可接受範圍，不等於不舒適；操作溫度也不等於冷氣面板設定。
+- TSV ≥ +1 在 ASHRAE 55 中仍屬可接受範圍，不等於不舒適：26 °C 附近回答「稍暖」的人，有 68.6% 覺得室溫可以接受（1,129 筆，[結果表](reports/tables/common/acceptability_by_sensation.csv)）；操作溫度也不等於冷氣面板設定。
 - 緯度帶與 Köppen 主類都是粗略的氣候分類；氣候標籤未以 Köppen 圖層逐點核對。
 - Chinese dataset 沒有建築編號，擬建築可能把不同建築合併；Scales 的室溫多為空氣溫度，不是操作溫度。
 - 主題是在看過資料後才聚焦的，分組方案也是之後才增加，所以 RQ 的檢定屬「事先寫好、但資料已被看過」的半驗證性分析，報告中會如實說明。
@@ -494,6 +502,9 @@ done
 uv run --locked python scripts/03_preference_by_sensation.py
 uv run --locked python scripts/04_readme_figures.py
 
+# 補充試算：加入衣著、風速、濕度與代謝率（約 8 分鐘）；05_build_report 會讀取結果，重跑後請再執行一次 05
+uv run --locked python scripts/05_covariate_check.py
+
 # 以下為探索階段，重跑正式分析不需要
 # 4. 資料盤點（品質檢查），產生 data/processed/chinese_clean.csv
 uv run --locked python scripts/01_data_inventory.py
@@ -516,9 +527,10 @@ uv run --locked python scripts/02_regional_eda.py --B 200
 | 6 | [04_rq4_sensitivity](notebooks/04_rq4_sensitivity.ipynb) | RQ4：斜率差與中性溫度 | 14、15、17 |
 | 7 | [06_robustness](notebooks/06_robustness.ipynb) | 換樣本、換結果變數、混合效果模型 | 18–21 |
 | 8 | [07_course_methods](notebooks/07_course_methods.ipynb) | KS、Welch t、MLE、簡單迴歸、相關 | 5–8、16 |
-| 9 | [05_build_report](notebooks/05_build_report.ipynb) | 產生 [Word 報告](reports/thermal_comfort_RQ1-RQ4.docx)；讀取 06、07 的結果，所以最後執行 | — |
+| 9 | [05_build_report](notebooks/05_build_report.ipynb) | 產生 [Word 報告](reports/thermal_comfort_RQ1-RQ4.docx)；讀取 06、07 與補充試算（第 12 列）的結果，所以最後執行 | — |
 | 10 | [03_preference_by_sensation.py](scripts/03_preference_by_sensation.py) | 各級熱感受的溫度偏好 | 22 |
 | 11 | [04_readme_figures.py](scripts/04_readme_figures.py) | 由結果表重畫本頁的 25 張中文圖 | 1–25 |
+| 12 | [05_covariate_check.py](scripts/05_covariate_check.py) | 補充試算：加入衣著、風速、濕度與代謝率 | — |
 | 探索 | [02_regional_eda.py](scripts/02_regional_eda.py) | 三套資料的探索性分析，重跑正式分析不需要 | 24、25 |
 
 結果表寫入 `reports/tables/<方案>/`，notebook 的原始圖寫入 `reports/figures/<方案>/`，方案代號為 `continent`（A）、`latitude_terrain`（B）、`latitude`（B′）、`climate`（C）。Word 報告不手動編輯，修改方式見 [reports/README.md](reports/README.md#6-如何重跑與產生-word-報告)。
@@ -554,11 +566,12 @@ Final_project/
 │   ├── 02_regional_eda.py        # 三套資料的探索性分析（探索階段）
 │   ├── 03_preference_by_sensation.py  # 各級熱感受的溫度偏好（README 圖 22）
 │   ├── 04_readme_figures.py      # README 的 25 張中文圖，檔名編號即圖號
+│   ├── 05_covariate_check.py     # 補充試算：加入衣著、風速、濕度與代謝率
 │   ├── download_geography.py     # 查詢各調查地點的地形
 │   └── lib/
 │       ├── schemes.py            # 四種分組方案的定義
 │       ├── stats_utils.py        # 研究層級 Bootstrap、Holm、門檻判讀
-│       └── adjusted.py           # RQ3 與 06 共用的模型標準化
+│       └── adjusted.py           # RQ3、06 與補充試算共用的模型標準化
 ├── reports/
 │   ├── README.md                 # 結果摘要、方案定義、選用建議與重跑步驟
 │   ├── thermal_comfort_RQ1-RQ4.docx  # Word 報告（由 05 產生，不手動編輯）
@@ -657,7 +670,7 @@ Final_project/
 | 季節 | 統一成熱季（summer、hot/wet）／冷季（winter、cool/dry）／過渡季（spring、autumn） | 熱帶的乾、濕季與溫帶的冷、熱季意義不同，列為限制 |
 | 空調模式 | AC／MM／NV；缺值 1,525 筆不推測 | 原始資料未記錄 |
 | 偏暖 | TSV ≥ +1（slightly warm 以上） | 「覺得偏暖」最直覺的定義；TSV 非整數時直接比較 |
-| 衣著 clo | 不放入模型 | 換衣服是人適應溫度的方式（中介），控制它會把季節效果一起扣掉 |
+| 衣著、風速、濕度、代謝率 | 主分析不放入模型，另做補充試算 | 換衣服、開電扇是人適應溫度的方式（中介），控制它們會扣掉要比較的差異；四項齊全的紀錄也只有 82,223 筆 |
 | 相依性 | 以**依組分層、以研究為單位的群聚 Bootstrap**（B = 2,000）推論，附逐一剔除研究的範圍；研究數少於 4 篇不報 CI | 同一篇研究的建築與受訪者不獨立，以建築或個人為單位會低估不確定性 |
 | 實務門檻 | 偏暖機率差 5 個百分點；TSV 差 0.25；斜率差 0.05 /°C；溫度差 1 °C | 樣本大，統計顯著不代表重要 |
 

@@ -22,12 +22,12 @@ def _counterfactual(design_info, frame: pd.DataFrame, group: str, target_tc: flo
 
 
 def adjusted_contrasts(data: pd.DataFrame, scheme: Scheme, scope: str, outcome: str = "warm", B: int = B_DEFAULT,
-                       target_tc: float = TARGET_TC, with_tsv: bool = True) -> list[dict]:
+                       target_tc: float = TARGET_TC, with_tsv: bool = True, extra: tuple[str, ...] = ()) -> list[dict]:
     """data 需已經過 scheme.assign，含 tc（室溫 − 25）、outcome（0/1）、tsv 與共變數欄位。
 
     scope = "All" 時控制空調模式；"AC"、"NV" 等則只用該空調模式的樣本。
     回傳每個比較一列：調整後機率差（百分點）、研究層級 CI、逐一剔除研究範圍與判讀；
-    with_tsv=True 時另附線性模型的調整後 TSV 差。
+    with_tsv=True 時另附線性模型的調整後 TSV 差。extra 為額外加入的連續共變數欄名（主分析不用）。
     """
     if scope != "All":
         data = data.loc[data.cooling.eq(scope)]
@@ -37,7 +37,8 @@ def adjusted_contrasts(data: pd.DataFrame, scheme: Scheme, scope: str, outcome: 
     pairs = [(g, r) for g, r in scheme.contrasts if g in set(data.group) and r in set(data.group)]
     if not pairs or data.group.nunique() < 2:
         return []
-    formula = "tc + C(season) + C(building_type)" + (" + C(cooling)" if scope == "All" else "") + " + C(group)"
+    formula = "tc + C(season) + C(building_type)" + (" + C(cooling)" if scope == "All" else "")
+    formula += "".join(f" + {c}" for c in extra) + " + C(group)"
     y_tsv, X = dmatrices("tsv ~ " + formula, data, return_type="dataframe")
     design_info, X = X.design_info, X.to_numpy()
     y_tsv, y = y_tsv.to_numpy().ravel(), data[outcome].to_numpy(dtype=float)
